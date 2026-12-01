@@ -1,5 +1,6 @@
 /* =========================================================
    메인 페이지 (index.html) 전용 스타일
+   (공통 변수, 버튼, 배지, 섹션 헤더는 common.css에서 상속)
    ========================================================= */
 
 /* 1. 히어로 섹션 */
@@ -21,11 +22,11 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-      circle at 50% 35%,
-      rgba(11, 17, 32, 0.45) 0%,
-      rgba(11, 17, 32, 0.88) 78%,
-      var(--bg-navy-deep) 100%
-    );
+    circle at 50% 35%,
+    rgba(11, 17, 32, 0.45) 0%,
+    rgba(11, 17, 32, 0.88) 78%,
+    var(--bg-navy-deep) 100%
+  );
   z-index: 1;
 }
 
@@ -55,14 +56,6 @@
   letter-spacing: -0.02em;
   margin-bottom: 18px;
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-}
-
-.highlight-mint {
-  color: var(--accent-mint-light);
-}
-
-.highlight-amber {
-  color: var(--accent-amber);
 }
 
 .hero-subtitle {
@@ -106,6 +99,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .rule-dot.amber {
@@ -173,31 +167,6 @@
   padding: 56px 0 96px;
 }
 
-.section-header {
-  text-align: center;
-  margin-bottom: 44px;
-}
-
-.section-tag {
-  display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: var(--accent-mint-light);
-  margin-bottom: 8px;
-}
-
-.section-title {
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
-  font-weight: 900;
-  margin-bottom: 12px;
-}
-
-.section-desc {
-  color: var(--text-secondary);
-  font-size: 1.02rem;
-}
-
 .cards-container {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -236,7 +205,7 @@
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #0f172a;
+  background: var(--bg-navy);
 }
 
 .card-img {
@@ -259,21 +228,6 @@
   font-size: 0.78rem;
   font-weight: 800;
   backdrop-filter: blur(8px);
-}
-
-.badge-mint {
-  background: rgba(16, 185, 129, 0.88);
-  color: #042f2e;
-}
-
-.badge-amber {
-  background: rgba(250, 204, 21, 0.9);
-  color: #422006;
-}
-
-.badge-orange {
-  background: rgba(249, 115, 22, 0.9);
-  color: #ffffff;
 }
 
 .card-body {
@@ -299,22 +253,6 @@
 .btn-card {
   width: 100%;
   padding: 13px 20px;
-  font-size: 0.98rem;
-}
-
-.btn-mint {
-  background: var(--accent-mint);
-  color: #042f2e;
-}
-
-.btn-amber {
-  background: var(--accent-amber);
-  color: #422006;
-}
-
-.btn-orange {
-  background: var(--accent-orange);
-  color: #ffffff;
 }
 
 @media (max-width: 960px) {
