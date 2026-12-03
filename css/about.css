@@ -1,0 +1,298 @@
+
+/* =====================================================
+   Wild Road - About 페이지 전용 CSS
+   공통 색상, 버튼, 헤더, 푸터는 common.css 사용
+   ===================================================== */
+
+
+/* ========================================
+   1. 공통 섹션 설정
+   ======================================== */
+
+.section-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+
+
+/* ========================================
+   2. 소개 페이지 메인 영역
+   ======================================== */
+
+.about-hero {
+  position: relative;
+  min-height: 420px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  padding: 80px 24px;
+
+  background-image: url("../asset/image/simul.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.about-hero-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: rgba(11, 17, 32, 0.82);
+}
+
+.about-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.about-tag {
+  display: inline-block;
+
+  color: var(--accent-mint-light);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+
+  margin-bottom: 20px;
+}
+
+.about-hero h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.3;
+
+  margin-bottom: 20px;
+}
+
+.about-hero p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+
+/* ========================================
+   3. 프로젝트 소개
+   ======================================== */
+
+.intro-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+
+  gap: 50px;
+}
+
+.intro-image {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.intro-image img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+}
+
+.intro-text h3 {
+  font-size: 1.7rem;
+  font-weight: 900;
+
+  margin-bottom: 22px;
+}
+
+.intro-text p {
+  color: var(--text-secondary);
+  line-height: 1.9;
+  margin-bottom: 16px;
+}
+
+
+/* ========================================
+   4. 프로젝트 목표
+   ======================================== */
+
+.about-goals {
+  background: var(--bg-navy);
+  padding: 20px 0;
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.goal-card {
+  padding: 32px 26px;
+
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+
+  transition: transform 0.25s ease;
+}
+
+.goal-card:hover {
+  transform: translateY(-6px);
+}
+
+.goal-icon {
+  width: 55px;
+  height: 55px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 15px;
+
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-mint-light);
+
+  font-size: 1.2rem;
+  font-weight: 900;
+
+  margin-bottom: 22px;
+}
+
+.goal-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+}
+
+.goal-card p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+
+/* ========================================
+   5. 주요 서비스
+   ======================================== */
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.service-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 50px;
+}
+
+.service-item.reverse .service-image {
+  order: 2;
+}
+
+.service-image {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+}
+
+.service-image img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+}
+
+.service-info {
+  padding: 20px 0;
+}
+
+.service-number {
+  color: var(--accent-mint-light);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.service-info h3 {
+  font-size: 1.8rem;
+  font-weight: 900;
+
+  margin: 12px 0;
+}
+
+.service-info p {
+  color: var(--text-secondary);
+  line-height: 1.9;
+
+  margin-bottom: 24px;
+}
+
+
+/* ========================================
+   6. 페이지 하단 안내
+   ======================================== */
+
+.about-bottom {
+  padding: 90px 24px;
+
+  text-align: center;
+
+  background: var(--bg-navy);
+}
+
+.about-bottom h2 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.4;
+
+  margin-bottom: 18px;
+}
+
+.about-bottom p {
+  color: var(--text-secondary);
+  margin-bottom: 30px;
+}
+
+
+/* ========================================
+   7. 반응형 디자인
+   ======================================== */
+
+@media (max-width: 768px) {
+
+  .section-container {
+    padding: 60px 20px;
+  }
+
+  .intro-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .intro-image img {
+    height: 250px;
+  }
+
+  .goal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-item {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .service-item.reverse .service-image {
+    order: 0;
+  }
+
+  .service-image img {
+    height: 240px;
+  }
+
+  .service-info h3 {
+    font-size: 1.5rem;
+  }
+
+}
