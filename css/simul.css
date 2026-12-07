@@ -1,0 +1,203 @@
+/* simul.css — 시뮬레이션 페이지 전용
+   색상·반경·그림자는 common.css의 :root 변수를 그대로 사용합니다. */
+
+.sim-section {
+  padding: 48px 0 72px;
+}
+
+.sim-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------------- 설정 패널 ---------------- */
+.sim-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--accent-mint-light);
+  margin-bottom: 6px;
+}
+
+.field-label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.field-select {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: var(--bg-navy);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  outline: none;
+}
+
+.field-select:focus {
+  border-color: var(--accent-mint-light);
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.field-check input {
+  accent-color: var(--accent-mint);
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* ---------------- 플레이 영역 ---------------- */
+.sim-play {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+  min-width: 0;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.hud b {
+  color: var(--text-primary);
+}
+
+#simCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: var(--bg-navy-deep);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 조작 버튼 */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ctrl-btn {
+  padding: 12px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(203, 213, 225, 0.3);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent-mint-light);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.ctrl-btn.on {
+  background: var(--accent-mint);
+  border-color: var(--accent-mint);
+  color: var(--text-on-mint);
+}
+
+/* 튜토리얼 팁 / 결과 */
+.tip-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  font-size: 0.93rem;
+  color: var(--text-primary);
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 14px;
+}
+
+.tip-box[hidden] {
+  display: none;
+}
+
+.result-box {
+  margin-top: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.result-box.win {
+  color: var(--accent-mint-light);
+}
+
+.result-box.lose {
+  color: var(--accent-orange);
+}
+
+.after-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (max-width: 860px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   시뮬레이션 페이지 히어로 위치 조정
+   - 고정 헤더 바로 아래에 히어로 이미지가 붙도록 설정
+   ========================================================= */
+
+/* main의 헤더 높이만큼 적용된 위쪽 여백을 상쇄 */
+main:has(.sim-section .subpage-hero) {
+  padding-top: 0;
+}
+
+/* 히어로 영역이 헤더 바로 아래에서 시작하도록 설정 */
+.sim-section > .container > .subpage-hero {
+  margin-top: 0;
+}
+
+/* 히어로 아래 시뮬레이션 콘텐츠 간격 유지 */
+.sim-layout {
+  margin-top: 48px;
+}
