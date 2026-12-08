@@ -70,7 +70,9 @@
 }
 
 .animal-panel.active {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
 }
 
 .animal-top-grid {
@@ -109,12 +111,25 @@
   border: 1px dashed var(--border-color, #2a353d);
 }
 
+/* 1단계 목록: 박스 왼쪽 테두리와 불릿 사이의 기본 여백 확보 */
+.animal-desc-side > ul,
+.animal-desc-bottom > ul {
+  padding-left: 20px;
+}
+
+/* 2단계 하위 목록(활동 시기, 활발한 시간대): 1단계보다 한 번 더 안쪽으로 들여쓰기 */
+.animal-desc-side > ul ul {
+  padding-left: 22px;
+  margin-top: 6px;
+}
+
 .animal-desc-bottom {
   min-height: 120px;
   margin-bottom: 28px;
 }
 
 .panel-action {
+  margin-top: auto;
   display: flex;
   justify-content: flex-end;
 }
@@ -199,6 +214,10 @@
 }
 
 @media (max-width: 768px) {
+  .animal-panel.active {
+    min-height: auto;
+  }
+
   .animal-top-grid {
     grid-template-columns: 1fr;
   }
