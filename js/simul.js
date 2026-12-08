@@ -9,27 +9,27 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const IMG_DIR = "asset/image/";
+  const IMG_DIR = "asset/image/animal/";
 
   /* ---------- 동물 데이터 (img 파일이 없으면 이모지로 대체) ---------- */
   const ANIMALS = {
     deer: {
-      name: "고라니", emoji: "🦌", img: "deer.png",
+      name: "고라니", img: "deer.png",
       tip: "상향등을 하향등으로 바꾸고(L), 짧은 경적 2회(H), 급제동 없이 속도를 50km/h 이하로 줄이세요.",
       ok: (s) => s.low && s.horn >= 2 && s.v <= 50
     },
     boar: {
-      name: "멧돼지", emoji: "🐗", img: "boar.png",
+      name: "멧돼지", img: "boar.png",
       tip: "경적은 금지! 속도를 20km/h 이하로 줄이고 서행·정지하며 무리가 모두 지나가길 기다리세요.",
       ok: (s) => s.v <= 20 && s.horn === 0
     },
     raccoon: {
-      name: "너구리", emoji: "🦝", img: "raccoon.png",
+      name: "너구리", img: "raccoon.png",
       tip: "비상등(B)을 켜고 40km/h 이하로 서행하며 통과하세요. 무리한 급조향은 금물입니다.",
       ok: (s) => s.haz && s.v <= 40
     },
     roe: {
-      name: "노루", emoji: "🦌", img: "roe.png",
+      name: "노루", img: "roe.png",
       tip: "전방을 주시하며 40km/h 이하로 감속하고 하향등(L)으로 불빛에 당황하지 않게 하세요.",
       ok: (s) => s.low && s.v <= 40
     }
