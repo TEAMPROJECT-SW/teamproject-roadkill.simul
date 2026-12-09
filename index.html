@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wild Road | 야생동물 로드킬 예방 시뮬레이터</title>
+  <link rel="icon" href="asset/image/logo.png" type="image/png" />
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/index.css" />
+</head>
+<body>
+  <!-- 공통 상단 고정 헤더 (팀원 전체 페이지 동일 규격) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Wild Road 홈으로 이동">
+        <img src="asset/image/logo.png" alt="Wild Road 로고" class="logo-img" />
+        <div class="brand-text">
+          <span class="brand-title">WILD ROAD</span>
+          <span class="brand-sub">로드킬 예방 시뮬레이터</span>
+        </div>
+      </a>
+
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="global-nav" id="globalNav" aria-label="주요 메뉴">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="simulation.html" class="nav-link">시뮬레이션</a>
+        <a href="encyclopedia.html" class="nav-link">도감</a>
+        <a href="records.html" class="nav-link">기록 조회</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 히어로 섹션 (가상 배경 이미지 경로 추가: asset/image/hero-bg.png) -->
+    <section class="hero-section" style="background-image: url('asset/image/simul.png');">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-badge">야생동물 로드킬 예방 방어운전 훈련</span>
+        <h1 class="hero-title">
+          갑작스러운 야생동물 출몰,<br />
+          <span class="highlight-mint">당신의 0.5초</span>가 생명을 지킵니다
+        </h1>
+        <h3 class="hero-subtitle">
+          시뮬레이션을 통해, 직접 체험하며<br class="desktop-br" />
+          동물별 상황 대처 방안을 익혀보세요.
+        </h3>
+
+        <div class="hero-actions">
+          <a href="simulation.html" class="btn btn-primary btn-lg">
+            시뮬레이션 바로 시작하기
+          </a>
+          <a href="about.html" class="btn btn-outline btn-lg">
+            프로젝트 소개 (About)
+          </a>
+        </div>
+
+        <!-- 핵심 대처 3원칙 미니 팁 바 -->
+        <div class="quick-rules-bar">
+          <div class="rule-pill">
+            <span class="rule-dot amber"></span>
+            <strong>수칙 01</strong> 상향등 끄고 하향등 전환
+          </div>
+          <div class="rule-pill">
+            <span class="rule-dot orange"></span>
+            <strong>수칙 02</strong> 짧은 경적 1~2회 울리기
+          </div>
+          <div class="rule-pill">
+            <span class="rule-dot mint"></span>
+            <strong>수칙 03</strong> 급핸들 금지 · 직진 감속
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 3단 메뉴 이동 컨테이너 (보유 중인 3개 카드 이미지 적용) -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">CORE FEATURES</span>
+          <h2 class="section-title">무엇부터 시작할까요?</h2>
+          <p class="section-desc">
+            실전 주행 시뮬레이션부터 야생동물 행동 도감, 내 주행 기록 분석까지 한 번에 이용하세요.
+          </p>
+        </div>
+
+        <div class="cards-container">
+          <!-- 카드 1: 시뮬레이션 (simul.png) -->
+          <article class="feature-card card-mint">
+            <div class="card-image-wrap">
+              <img src="asset/image/simul.png" alt="운전 시뮬레이션 화면 미리보기" class="card-img" />
+              <span class="card-badge badge-mint">STEP 01 · 실전 체험</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">운전 시뮬레이션</h3>
+              <p class="card-text">
+                난이도·도로 맵·차량을 선택해 주행하세요. 갑자기 뛰어드는 야생동물을 발견하고 감속, 하향등 전환, 경적으로 사고를 예방합니다.
+              </p>
+              <a href="simulation.html" class="btn btn-card btn-mint">시뮬레이션 시작 →</a>
+            </div>
+          </article>
+
+          <!-- 카드 2: 야생동물 도감 (dogam.png) -->
+          <article class="feature-card card-amber">
+            <div class="card-image-wrap">
+              <img src="asset/image/dogam.png" alt="야생동물 대처 도감 일러스트" class="card-img" />
+              <span class="card-badge badge-amber">STEP 02 · 심화 학습</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">야생동물 도감</h3>
+              <p class="card-text">
+                주요 출몰 동물의 위험도와 행동 습성, 그리고 사고 발생 시 대처 방안들을 도감으로 수집하며 심화학습합니다.
+              </p>
+              <a href="encyclopedia.html" class="btn btn-card btn-amber">도감 살펴보기 →</a>
+            </div>
+          </article>
+
+          <!-- 카드 3: 기록 조회 (record.png) -->
+          <article class="feature-card card-orange">
+            <div class="card-image-wrap">
+              <img src="asset/image/record.png" alt="시뮬레이션 기록 조회 대시보드" class="card-img" />
+              <span class="card-badge badge-orange">STEP 03 · 전적 분석</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">기록 조회</h3>
+              <p class="card-text">
+                시뮬레이션 점수 기록들을 분석하여 나의 방어운전 대처 능력을 점검합니다.
+              </p>
+              <a href="records.html" class="btn btn-card btn-orange">내 기록 조회 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 상황별 신고 번호 안내 가이드 -->
+    <section class="stats-strip" aria-label="상황별 로드킬 신고 번호 안내">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">GUIDE</span>
+          <h2 class="section-title">어디로 신고해야 하나요?</h2>
+          <p class="section-desc">
+            상황별 신고 번호 안내 가이드
+          </p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">지자체 신고 (일반 국도·시도)</span>
+            <div class="stat-value">
+              <span>120</span>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">한국도로공사 (고속도로)</span>
+            <div class="stat-value highlight-amber">
+              <span>1588-2504</span>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">환경부 신고 (야생동물 구조·신고)</span>
+            <div class="stat-value highlight-mint">
+              <span>128</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 공통 푸터 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-info">
+        <div class="footer-brand">
+          <img src="asset/image/logo.png" alt="Wild Road 로고" class="footer-logo" />
+          <strong>WILD ROAD (로드킬 시뮬레이터)</strong>
+        </div>
+        <p class="footer-copy">
+          창의소프트웨어설계 팀 프로젝트 · <strong>팀 빵빵</strong> (김도현, 김현웅, 서영, 윤하진)
+        </p>
+        <p class="footer-notice">
+          야생동물 로드킬 신고: 지자체 <strong>120</strong> / 환경부 <strong>128</strong> / 한국도로공사 <strong>1588-2504</strong>
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="simulation.html">시뮬레이션</a>
+        <a href="encyclopedia.html">도감</a>
+        <a href="records.html">기록 조회</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

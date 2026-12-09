@@ -1,0 +1,662 @@
+/* =========================================================
+   기록 조회 페이지 (records.html) 전용 스타일
+   (공통 변수, 버튼, 섹션 태그, 헤더/푸터는 common.css에서 상속)
+   ========================================================= */
+
+/* hidden 속성이 display 지정 스타일보다 우선하도록 보장 */
+[hidden] {
+  display: none !important;
+}
+
+/* 보조 버튼 크기 */
+.btn-sm {
+  padding: 9px 18px;
+  font-size: 0.88rem;
+}
+
+.block-title {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+/* 1. 페이지 타이틀 */
+.records-hero {
+  padding: 56px 0 32px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+    linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-navy-deep) 100%);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.records-hero-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.page-title {
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+/* 2. 요약 카드 */
+.summary-section {
+  padding: 36px 0 12px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.summary-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.summary-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+}
+
+.summary-card.card-mint::before { background: var(--accent-mint); }
+.summary-card.card-amber::before { background: var(--accent-amber); }
+.summary-card.card-orange::before { background: var(--accent-orange); }
+
+.summary-card:hover {
+  transform: translateY(-4px);
+}
+
+.summary-card.card-mint:hover { border-color: rgba(52, 211, 153, 0.55); }
+.summary-card.card-amber:hover { border-color: rgba(250, 204, 21, 0.55); }
+.summary-card.card-orange:hover { border-color: rgba(249, 115, 22, 0.55); }
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.summary-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 1.1rem;
+}
+
+.summary-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.summary-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-card.card-mint .summary-value {
+  color: var(--accent-mint-light);
+}
+
+.summary-value .unit {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-left: 4px;
+  color: var(--text-secondary);
+}
+
+.summary-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* 진행 막대 (성공률, 동물별 막대 공용) */
+.progress {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-btn);
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-amber), var(--accent-mint-light));
+  transition: width 0.8s ease;
+}
+
+/* 3. 분석 패널 */
+.analysis-section {
+  padding: 44px 0 12px;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 20px;
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.panel-note {
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.grade-body {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.grade-badge {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 28px;
+  font-size: 3.4rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.12);
+  border: 2px solid rgba(148, 163, 184, 0.3);
+}
+
+.grade-badge[data-grade="S"],
+.grade-badge[data-grade="A"] {
+  color: var(--accent-mint-light);
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
+}
+
+.grade-badge[data-grade="B"] {
+  color: var(--accent-amber);
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.grade-badge[data-grade="C"],
+.grade-badge[data-grade="D"] {
+  color: var(--accent-orange);
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.5);
+}
+
+.grade-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.grade-comment {
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.grade-stats {
+  display: grid;
+  gap: 6px;
+}
+
+.grade-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.grade-stats dt {
+  color: var(--text-muted);
+}
+
+.grade-stats dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 동물별 막대 */
+.animal-bars {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.animal-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.animal-bar-head strong {
+  font-weight: 700;
+}
+
+.animal-bar-head span {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.animal-bars .progress {
+  margin-top: 6px;
+  height: 8px;
+}
+
+.animal-bars .progress-fill.is-low {
+  background: linear-gradient(90deg, var(--accent-orange), var(--accent-amber));
+}
+
+.animal-empty {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.weak-tip {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(250, 204, 21, 0.08);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.weak-tip strong {
+  color: var(--accent-amber);
+}
+
+/* 4. 기록 목록 */
+.list-section {
+  padding: 44px 0 88px;
+}
+
+.list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-count {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.filter-field select {
+  min-width: 128px;
+  padding: 9px 36px 9px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.filter-field select:hover,
+.filter-field select:focus-visible {
+  border-color: var(--accent-mint-light);
+  outline: none;
+}
+
+.filter-reset {
+  margin-left: auto;
+}
+
+.table-wrap {
+  position: relative;
+  max-height: 460px;
+  overflow: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.table-wrap:focus-visible {
+  outline: 2px solid var(--accent-mint-light);
+  outline-offset: 2px;
+}
+
+.records-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.records-table th,
+.records-table td {
+  padding: 14px 20px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.records-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.records-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-navy);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.records-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+.records-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.records-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.records-table tbody tr.is-best td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-orange);
+}
+
+.cell-date {
+  color: var(--text-secondary);
+}
+
+.best-mark {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--accent-orange);
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: var(--radius-btn);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.tag-success {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--accent-mint-light);
+}
+
+.tag-crash {
+  background: rgba(249, 115, 22, 0.16);
+  color: var(--accent-orange);
+}
+
+.tag-level {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-secondary);
+}
+
+.tag-level.level-easy { color: var(--accent-mint-light); }
+.tag-level.level-normal { color: var(--accent-amber); }
+.tag-level.level-hard,
+.tag-level.level-extreme { color: var(--accent-orange); }
+
+.cell-score {
+  font-weight: 800;
+}
+
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.empty-desc {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+}
+
+.list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.list-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.btn-danger:hover {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+/* 반응형 */
+@media (max-width: 960px) {
+  .summary-grid,
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .records-hero {
+    padding: 40px 0 24px;
+  }
+
+  .records-hero-inner .btn {
+    width: 100%;
+  }
+
+  .grade-body {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .grade-badge {
+    margin: 0 auto;
+  }
+
+  .filter-field {
+    flex: 1 1 calc(50% - 6px);
+  }
+
+  .filter-field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filter-reset {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* 모바일: 표를 카드형 목록으로 전환 */
+  .table-wrap {
+    max-height: 560px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .records-table {
+    min-width: 0;
+  }
+
+  .records-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .records-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .records-table tbody tr,
+  .records-table tbody tr:last-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+  }
+
+  .records-table tbody tr.is-best {
+    border-color: rgba(249, 115, 22, 0.55);
+  }
+
+  .records-table tbody tr.is-best td:first-child {
+    box-shadow: none;
+  }
+
+  .records-table td,
+  .records-table td.num {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .records-table td::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .records-table td.cell-date {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+
+  .empty-state {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .summary-card {
+    transition: none;
+  }
+}
+
+/* 기록 조회 히어로 설명의 초록색 강조 문구 */
+.subpage-hero-desc .highlight {
+  color: #34D399;
+  font-weight: 800;
+}
+
+/* 히어로 버튼을 오른쪽 아래에 배치 */
+.subpage-hero-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
