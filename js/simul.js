@@ -5,32 +5,34 @@
  * - 기록 형식은 common.js의 DEFAULT_RECORDS와 동일:
  *   { date, animal, difficulty, result("성공"|"충돌"), score, speed }
  * - 도감에서 simul.html?animal=boar 로 넘어오면 해당 동물이 미리 선택됩니다.
+ * - 동물별 배경: asset/image/sim/bg_<동물>.png (길·헤드라이트·차량은 코드가 덧그림)
  */
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const IMG_DIR = "asset/image/";
+  const IMG_DIR = "asset/image/animal/";
+  const BG_DIR = "asset/image/sim/";
 
-  /* ---------- 동물 데이터 (img 파일이 없으면 이모지로 대체) ---------- */
+  /* ---------- 동물 데이터 (img 파일이 없으면 이모지, bg 파일이 없으면 기본 그라데이션) ---------- */
   const ANIMALS = {
     deer: {
-      name: "고라니", emoji: "🦌", img: "deer.png",
+      name: "고라니", emoji: "🦌", img: "deer.png", bg: "bg_deer.png",          // 야간 국도
       tip: "상향등을 하향등으로 바꾸고(L), 짧은 경적 2회(H), 급제동 없이 속도를 50km/h 이하로 줄이세요.",
       ok: (s) => s.low && s.horn >= 2 && s.v <= 50
     },
     boar: {
-      name: "멧돼지", emoji: "🐗", img: "boar.png",
+      name: "멧돼지", emoji: "🐗", img: "boar.png", bg: "bg_boar.png",          // 안개 산길
       tip: "경적은 금지! 속도를 20km/h 이하로 줄이고 서행·정지하며 무리가 모두 지나가길 기다리세요.",
       ok: (s) => s.v <= 20 && s.horn === 0
     },
     raccoon: {
-      name: "너구리", emoji: "🦝", img: "raccoon.png",
+      name: "너구리", emoji: "🦝", img: "raccoon.png", bg: "bg_raccoon.png",    // 황혼 지방도
       tip: "비상등(B)을 켜고 40km/h 이하로 서행하며 통과하세요. 무리한 급조향은 금물입니다.",
       ok: (s) => s.haz && s.v <= 40
     },
     roe: {
-      name: "노루", emoji: "🦌", img: "roe.png",
+      name: "노루", emoji: "🦌", img: "roe.png", bg: "bg_roe.png",              // 산악 국도
       tip: "전방을 주시하며 40km/h 이하로 감속하고 하향등(L)으로 불빛에 당황하지 않게 하세요.",
       ok: (s) => s.low && s.v <= 40
     }
@@ -45,10 +47,17 @@
   };
 
   Object.values(ANIMALS).forEach((a) => {
+    // 동물 이미지
     a.image = new Image();
     a.loaded = false;
     a.image.onload = () => { a.loaded = true; if (S && !S.run) draw(); };
     a.image.src = IMG_DIR + a.img;
+
+    // 배경 이미지
+    a.bgImage = new Image();
+    a.bgLoaded = false;
+    a.bgImage.onload = () => { a.bgLoaded = true; if (S && !S.run) draw(); };
+    a.bgImage.src = BG_DIR + a.bg;
   });
 
   const cv = $("simCanvas");
@@ -101,7 +110,8 @@
     S.d -= (S.v / 3.6) * dt;
     S.off += S.v * dt * 0.004;
 
-    if (!S.clr && S.d < 150 && ANIMALS[typ].ok(S)) {
+    // 멈춘 상태(v<1)라면 거리와 관계없이 대처법 충족 여부를 판정
+    if (!S.clr && (S.d < 150 || S.v < 1) && ANIMALS[typ].ok(S)) {
       S.clr = true;
       S.dc = Math.max(0, S.d);
       S.vc = S.v;
@@ -124,7 +134,7 @@
     S.end = true;
     S.run = false;
 
-    const score = win ? 800 + Math.round(S.dc * 2) : 0;
+    const score = win ? 800 + Math.round(Math.min(150, S.dc) * 2) : 0;
     const speed = Math.round(win ? S.vc : S.v);
     const res = $("resultBox");
     res.className = "result-box " + (win ? "win" : "lose");
@@ -187,10 +197,13 @@
     }
   }
 
-  function draw() {
-    const c = ctx, W = 640, H = 340, hz = 120;
-    const p = Math.min(1, Math.max(0, 1 - S.d / 220));
-
+  /* 배경: 동물별 PNG가 있으면 사용, 없으면 기본 하늘+땅+산 */
+  function drawBackground(c, W, H, hz) {
+    const a = ANIMALS[typ];
+    if (a.bgLoaded) {
+      c.drawImage(a.bgImage, 0, 0, W, H);
+      return;
+    }
     const g = c.createLinearGradient(0, 0, 0, hz);
     g.addColorStop(0, COLOR.skyTop);
     g.addColorStop(1, COLOR.skyBottom);
@@ -208,6 +221,71 @@
       c.lineTo(x + 44, hz + 5);
       c.fill();
     }
+  }
+
+  /* ---------- 내 차: 올 뉴 K3 화이트 (55러 7360) 뒷모습 — 이미지 파일 사용 ----------
+   * asset/image/sim/
+   *   car_k3.png        : 차량 본체 (미등 켜진 상태)
+   *   car_k3_brake.png  : 브레이크등 점등 오버레이 (좌우 리어램프 + 가운데 라이트바)
+   *   car_k3_hazard.png : 비상등 점등 오버레이 (범퍼 양쪽 방향지시등)
+   * 세 이미지는 크기·위치가 같아서 같은 자리에 겹쳐 그리면 됩니다. */
+  const CAR_DIR = "asset/image/sim/";
+  const CAR_W = 143, CAR_H = 107;   // 캔버스에 그릴 크기 (차체 폭 ≈ 129px)
+  const CAR_BOTTOM = 105;           // 이미지 위쪽에서 타이어 바닥까지의 높이
+  const CAR_IMG = {};
+  [["base", "car_k3.png"], ["brake", "car_k3_brake.png"], ["hazard", "car_k3_hazard.png"]]
+    .forEach(([key, file]) => {
+      const img = new Image();
+      img.onload = () => { img.ready = true; if (S && !S.run) draw(); };
+      img.src = CAR_DIR + file;
+      CAR_IMG[key] = img;
+    });
+
+  function drawCar(c, cx, by) {
+    const braking = S.brake;
+    const blink = S.haz && Math.floor(performance.now() / 400) % 2 === 0;   // 0.4초 간격 점멸
+    const x = cx - CAR_W / 2, y = by - CAR_BOTTOM;
+
+    // 그림자 + 노면 반사광 (브레이크 = 빨강, 비상등 = 주황)
+    c.save();
+    c.fillStyle = "rgba(0,0,0,0.55)";
+    c.beginPath();
+    c.ellipse(cx, by - 1, 96, 7, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    if (braking) roadGlow(c, cx, by - 1, 95, 12, "rgba(255,40,40,0.35)");
+    if (blink) {
+      roadGlow(c, cx - 51, by - 2, 32, 7, "rgba(255,170,30,0.45)");
+      roadGlow(c, cx + 51, by - 2, 32, 7, "rgba(255,170,30,0.45)");
+    }
+
+    if (!CAR_IMG.base.ready) {   // 이미지가 아직 없을 때 임시 표시
+      c.fillStyle = "#e5e7eb";
+      c.fillRect(cx - 60, by - 53, 120, 48);
+      return;
+    }
+    c.drawImage(CAR_IMG.base, x, y, CAR_W, CAR_H);
+    if (braking && CAR_IMG.brake.ready) c.drawImage(CAR_IMG.brake, x, y, CAR_W, CAR_H);
+    if (blink && CAR_IMG.hazard.ready) c.drawImage(CAR_IMG.hazard, x, y, CAR_W, CAR_H);
+  }
+
+  function roadGlow(c, x, y, rx, ry, color) {
+    const g = c.createRadialGradient(x, y, 0, x, y, rx);
+    g.addColorStop(0, color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    c.save();
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  function draw() {
+    const c = ctx, W = 640, H = 340, hz = 120;
+    const p = Math.min(1, Math.max(0, 1 - S.d / 220));
+
+    drawBackground(c, W, H, hz);
 
     c.fillStyle = COLOR.road;
     c.beginPath();
@@ -244,21 +322,8 @@
       drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), 130 + 160 * p * p, 16 + p * 110);
     }
 
-    // 내 차
-    c.fillStyle = "#2f6fd0";
-    c.fillRect(W / 2 - 40, 296, 80, 34);
-    c.fillRect(W / 2 - 28, 284, 56, 16);
-    c.fillStyle = S.brake ? "#ff2a2a" : "#b01818";
-    c.fillRect(W / 2 - 38, 306, 12, 8);
-    c.fillRect(W / 2 + 26, 306, 12, 8);
-
-    if (S.haz && Math.floor(performance.now() / 300) % 2) {
-      c.fillStyle = COLOR.orange;
-      c.beginPath();
-      c.arc(W / 2 - 44, 322, 6, 0, 7);
-      c.arc(W / 2 + 44, 322, 6, 0, 7);
-      c.fill();
-    }
+    // 내 차 (올 뉴 K3 화이트, 이미지)
+    drawCar(c, W / 2, 333);
 
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
@@ -278,7 +343,11 @@
   const horn  = () => { if (S && S.run) { S.horn++; updateHud(); } };
   const low   = () => { if (S && S.run) S.low = !S.low; };
   const haz   = () => { if (S && S.run) S.haz = !S.haz; };
-  const brake = (v) => { if (S) S.brake = v; };
+  const brake = (v) => {
+    if (!S || S.brake === v) return;
+    S.brake = v;
+    if (!S.run) { draw(); updateHud(); }   // 정지 화면에서도 브레이크등 반영
+  };
 
   addEventListener("keydown", (e) => {
     const tag = (e.target.tagName || "").toLowerCase();
@@ -298,7 +367,8 @@
   $("hornBtn").addEventListener("click", horn);
   $("lightBtn").addEventListener("click", low);
   $("hazardBtn").addEventListener("click", haz);
-  $("startBtn").addEventListener("click", start);
+  // 클릭 후 포커스를 풀어 스페이스바(브레이크)가 시작 버튼을 다시 누르지 않게 함
+  $("startBtn").addEventListener("click", (e) => { e.currentTarget.blur(); start(); });
   $("animalSelect").addEventListener("change", reset);
   $("levelSelect").addEventListener("change", reset);
   $("tipToggle").addEventListener("change", () => {
@@ -306,16 +376,11 @@
   });
 
   /* ---------- 초기화 ---------- */
-  document.addEventListener("DOMContentLoaded", () => {
+  function init() {
     const q = new URLSearchParams(location.search).get("animal");
     if (q && ANIMALS[q]) $("animalSelect").value = q;
     reset();
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
-const animal = new URLSearchParams(location.search).get("animal");
-const animalSelect = document.getElementById("animalSelect");
-const exists = Array.from(animalSelect.options).some((option) => option.value === animal);
-
-if (exists) {
-  animalSelect.value = animal;
-}
