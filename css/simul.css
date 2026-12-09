@@ -98,6 +98,7 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 640 / 340;   /* 추가: 실제 픽셀 수가 바뀌어도 화면 비율 유지 */
   border-radius: 14px;
   background: var(--bg-navy-deep);
   border: 1px solid var(--border-subtle);

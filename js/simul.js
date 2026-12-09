@@ -62,6 +62,20 @@
 
   const cv = $("simCanvas");
   const ctx = cv.getContext("2d");
+    /* 캔버스 선명도: 화면에 보이는 크기 × 화면 배율만큼 실제 픽셀을 늘리고,
+     그리는 좌표는 기존처럼 640×340 기준으로 유지 */
+  const BASE_W = 640, BASE_H = 340;
+  function fitCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = cv.getBoundingClientRect().width || BASE_W;
+    const scale = (cssW / BASE_W) * dpr;
+    cv.width = Math.round(BASE_W * scale);     // width를 바꾸면 이전 배율이 초기화됨
+    cv.height = Math.round(BASE_H * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+    if (S) draw();
+  }
+  addEventListener("resize", fitCanvas);
   let S = null, raf = 0, last = 0, typ = "deer";
 
   /* ---------- 진행 제어 ---------- */
@@ -223,17 +237,12 @@
     }
   }
 
-  /* ---------- 내 차: 올 뉴 K3 화이트 (55러 7360) 뒷모습 — 이미지 파일 사용 ----------
-   * asset/image/sim/
-   *   car_k3.png        : 차량 본체 (미등 켜진 상태)
-   *   car_k3_brake.png  : 브레이크등 점등 오버레이 (좌우 리어램프 + 가운데 라이트바)
-   *   car_k3_hazard.png : 비상등 점등 오버레이 (범퍼 양쪽 방향지시등)
-   * 세 이미지는 크기·위치가 같아서 같은 자리에 겹쳐 그리면 됩니다. */
+  /* ---------- 차량 ----------*/
   const CAR_DIR = "asset/image/sim/";
   const CAR_W = 143, CAR_H = 107;   // 캔버스에 그릴 크기 (차체 폭 ≈ 129px)
   const CAR_BOTTOM = 105;           // 이미지 위쪽에서 타이어 바닥까지의 높이
   const CAR_IMG = {};
-  [["base", "car_k3.png"], ["brake", "car_k3_brake.png"], ["hazard", "car_k3_hazard.png"]]
+  [["base", "car_wagon.png"], ["brake", "car_wagon_brake.png"], ["hazard", "car_wagon_hazard.png"]]
     .forEach(([key, file]) => {
       const img = new Image();
       img.onload = () => { img.ready = true; if (S && !S.run) draw(); };
@@ -377,10 +386,14 @@
 
   /* ---------- 초기화 ---------- */
   function init() {
+    fitCanvas();
     const q = new URLSearchParams(location.search).get("animal");
     if (q && ANIMALS[q]) $("animalSelect").value = q;
     reset();
+    // 웹폰트(Noto Sans KR) 로딩이 끝나면 다시 그려서 캔버스 글자도 같은 글꼴로 표시
+    if (document.fonts) document.fonts.ready.then(() => { if (S && !S.run) draw(); });
   }
+  
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
