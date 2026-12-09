@@ -1,3 +1,4 @@
+
 /**
  * simul.js — 시뮬레이션 페이지 전용 스크립트
  * - 메뉴 토글, 기록 저장소(WILD_ROAD_STORAGE_KEY, getWildRoadRecords)는 common.js 것을 사용
@@ -311,3 +312,10 @@
     reset();
   });
 })();
+const animal = new URLSearchParams(location.search).get("animal");
+const animalSelect = document.getElementById("animalSelect");
+const exists = Array.from(animalSelect.options).some((option) => option.value === animal);
+
+if (exists) {
+  animalSelect.value = animal;
+}

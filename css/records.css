@@ -647,3 +647,16 @@
     transition: none;
   }
 }
+
+/* 기록 조회 히어로 설명의 초록색 강조 문구 */
+.subpage-hero-desc .highlight {
+  color: #34D399;
+  font-weight: 800;
+}
+
+/* 히어로 버튼을 오른쪽 아래에 배치 */
+.subpage-hero-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+}
