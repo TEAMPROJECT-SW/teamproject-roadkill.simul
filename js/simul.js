@@ -17,22 +17,22 @@
   /* ---------- 동물 데이터 (img 파일이 없으면 이모지, bg 파일이 없으면 기본 그라데이션) ---------- */
   const ANIMALS = {
     deer: {
-      name: "고라니", emoji: "🦌", img: "deer.png", bg: "bg_deer.png",          // 야간 국도
+      name: "고라니", emoji: "🦌", img: "deer.png", bg: "bg_deer.png",                // 야간 국도
       tip: "상향등을 하향등으로 바꾸고(L), 짧은 경적 2회(H), 급제동 없이 속도를 50km/h 이하로 줄이세요.",
       ok: (s) => s.low && s.horn >= 2 && s.v <= 50
     },
     boar: {
-      name: "멧돼지", emoji: "🐗", img: "boar.png", bg: "bg_boar.png",          // 안개 산길
+      name: "멧돼지", emoji: "🐗", img: "boar.png", bg: "bg_boar.png", fog: true,    // 안개 산길
       tip: "경적은 금지! 속도를 20km/h 이하로 줄이고 서행·정지하며 무리가 모두 지나가길 기다리세요.",
       ok: (s) => s.v <= 20 && s.horn === 0
     },
     raccoon: {
-      name: "너구리", emoji: "🦝", img: "raccoon.png", bg: "bg_raccoon.png",    // 황혼 지방도
+      name: "너구리", emoji: "🦝", img: "raccoon.png", bg: "bg_raccoon.png",        // 황혼 지방도
       tip: "비상등(B)을 켜고 40km/h 이하로 서행하며 통과하세요. 무리한 급조향은 금물입니다.",
       ok: (s) => s.haz && s.v <= 40
     },
     roe: {
-      name: "노루", emoji: "🦌", img: "roe.png", bg: "bg_roe.png",              // 산악 국도
+      name: "노루", emoji: "🦌", img: "roe.png", bg: "bg_roe.png",                 // 산악 국도
       tip: "전방을 주시하며 40km/h 이하로 감속하고 하향등(L)으로 불빛에 당황하지 않게 하세요.",
       ok: (s) => s.low && s.v <= 40
     }
@@ -320,6 +320,36 @@
     }
   }
   
+  /* 안개: 멀수록(지평선 쪽) 짙고 가까울수록 옅게 + 천천히 흘러가는 안개 띠 */
+  const FOG = "150,162,164";                 // 배경(bg_boar.png)의 안개 색
+  function drawFog(c, W, H, hz) {
+    // 1) 거리 안개: 도로 끝·시선유도봉·동물이 멀리서는 안개에 묻힘
+    const top = hz - 40;                      // 위쪽 경계가 보이지 않게 투명에서 시작
+    const g = c.createLinearGradient(0, top, 0, H);
+    g.addColorStop(0, "rgba(" + FOG + ",0)");
+    g.addColorStop(0.17, "rgba(" + FOG + ",0.9)");   // 지평선 부근이 가장 짙음
+    g.addColorStop(0.38, "rgba(" + FOG + ",0.58)");
+    g.addColorStop(0.7, "rgba(" + FOG + ",0.3)");
+    g.addColorStop(1, "rgba(" + FOG + ",0.18)");
+    c.fillStyle = g;
+    c.fillRect(0, top, W, H - top);
+
+    // 2) 흘러가는 안개 띠 (시간에 따라 좌우로 천천히 이동)
+    const tm = performance.now() / 1000;
+    for (let i = 0; i < 4; i++) {
+      const y = hz + 25 + i * 48;
+      const x = ((tm * (8 + i * 3) + i * 170) % (W + 400)) - 200;
+      const r = c.createRadialGradient(x, y, 0, x, y, 220);
+      r.addColorStop(0, "rgba(" + FOG + ",0.22)");
+      r.addColorStop(1, "rgba(" + FOG + ",0)");
+      c.save();
+      c.fillStyle = r;
+      c.translate(x, y); c.scale(1, 0.28); c.translate(-x, -y);   // 가로로 납작한 띠
+      c.fillRect(x - 220, y - 220, 440, 440);
+      c.restore();
+    }
+  }
+
   function draw() {
     const c = ctx, W = 640, H = 340, hz = 120;
     const p = Math.min(1, Math.max(0, 1 - S.d / 220));
@@ -363,8 +393,15 @@
       drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), 130 + 160 * p * p, 16 + p * 110);
     }
 
-    // 내 차 (올 뉴 K3 화이트, 이미지)
+    const fog = ANIMALS[typ].fog;
+    if (fog) drawFog(c, W, H, hz);             // 도로·동물 위에 안개
+
+    // 내 차 (이미지)
     drawCar(c, W / 2, 333);
+    if (fog) {                                  // 차량에도 옅은 안개 막
+      c.fillStyle = "rgba(" + FOG + ",0.16)";
+      c.fillRect(0, 0, W, H);
+    }
 
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
