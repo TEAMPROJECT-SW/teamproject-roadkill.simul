@@ -382,10 +382,11 @@
 
     c.fillStyle = "rgba(255,225,130," + (S.low ? 0.14 : 0.3) + ")";
     const bw = S.low ? 70 : 130;
+    const rh = bw * 0.2;                        // 빛 끝부분이 둥글게 솟는 높이 (넓은 상향등일수록 크게)
     c.beginPath();
     c.moveTo(W / 2 - 30, 290);
     c.lineTo(W / 2 - bw, 150);
-    c.lineTo(W / 2 + bw, 150);
+    c.ellipse(W / 2, 150, bw, rh, 0, Math.PI, Math.PI * 2);   // 끝부분: 왼쪽 → 위 → 오른쪽 반타원
     c.lineTo(W / 2 + 30, 290);
     c.fill();
 
