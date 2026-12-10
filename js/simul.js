@@ -215,7 +215,17 @@
   function drawBackground(c, W, H, hz) {
     const a = ANIMALS[typ];
     if (a.bgLoaded) {
+      const moving = S.run && !S.clr && S.v > 1;
+      const p = Math.min(1, Math.max(0, 1 - S.d / 220));            // 접근 진행도 0~1
+      const zoom = 1.02 + 0.03 * p;                                 // 다가갈수록 살짝 확대
+      const shake = moving ? Math.sin(performance.now() / 45) * S.v / 120 : 0;   // 노면 진동
+      c.save();
+      c.translate(W / 2, hz + shake);                               // 지평선 중앙 기준으로 확대
+      c.scale(zoom, zoom);
+      c.translate(-W / 2, -hz);
+      if (moving) c.filter = "blur(" + (S.v / 70).toFixed(2) + "px)";   // 빠를수록 흐리게
       c.drawImage(a.bgImage, 0, 0, W, H);
+      c.restore();                                                  // filter·확대 원래대로
       return;
     }
     const g = c.createLinearGradient(0, 0, 0, hz);
@@ -290,6 +300,26 @@
     c.restore();
   }
 
+  /* 도로변 시선유도봉: 도로 양쪽 가장자리 선 위에 서서 다가오며 흘러감 */
+  function drawRoadside(c, W, H, hz) {
+    const N = 9;                               // 한 화면에 보이는 봉 개수(한쪽)
+    for (let i = 0; i < N; i++) {
+      const q = (i / N + S.off) % 1;           // 0 = 멀리, 1 = 가까이
+      const t = q * q;                         // 가까울수록 빠르게 (중앙선과 같은 방식)
+      if (t < 0.03) continue;                  // 지평선 근처의 너무 작은 봉은 생략
+      const y = hz + (H - hz) * t;             // 봉 바닥 위치
+      const edge = 25 + 305 * t;               // 그 높이에서의 도로 가장자리 (도로 사다리꼴과 동일)
+      const h = 4 + 46 * t, w = 1.2 + 5 * t;   // 가까울수록 크게
+      [-1, 1].forEach((side) => {
+        const x = W / 2 + side * edge;         // 가장자리 선 바로 위
+        c.fillStyle = "#e5e7eb";               // 흰 봉
+        c.fillRect(x - w / 2, y - h, w, h);
+        c.fillStyle = COLOR.amber;             // 반사띠 (양쪽 같은 색)
+        c.fillRect(x - w / 2, y - h, w, h * 0.22);
+      });
+    }
+  }
+  
   function draw() {
     const c = ctx, W = 640, H = 340, hz = 120;
     const p = Math.min(1, Math.max(0, 1 - S.d / 220));
@@ -317,6 +347,8 @@
       const q = (i / 8 + S.off) % 1, y = hz + (H - hz) * q * q;
       c.fillRect(W / 2 - 1 - 4 * q, y, 2 + 8 * q, 3 + 22 * q * q);
     }
+
+     drawRoadside(c, W, H, hz);   // 추가: 도로변 시선유도봉
 
     c.fillStyle = "rgba(255,225,130," + (S.low ? 0.14 : 0.3) + ")";
     const bw = S.low ? 70 : 130;
@@ -393,7 +425,7 @@
     // 웹폰트(Noto Sans KR) 로딩이 끝나면 다시 그려서 캔버스 글자도 같은 글꼴로 표시
     if (document.fonts) document.fonts.ready.then(() => { if (S && !S.run) draw(); });
   }
-  
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
