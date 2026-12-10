@@ -198,17 +198,40 @@
   }
 
   /* ---------- 그리기 ---------- */
-  function drawAnimal(a, x, y, size) {
+  /* 동물을 발(이미지 아래쪽) 기준으로 그림: footY = 동물이 서 있는 노면 높이 */
+  function drawAnimal(a, x, footY, size) {
     if (a.loaded) {
       const ratio = a.image.naturalWidth / a.image.naturalHeight || 1;
       const h = size * 1.2, w = h * ratio;
-      ctx.drawImage(a.image, x - w / 2, y - h / 2, w, h);
+      if (a.footGap === undefined) a.footGap = measureFootGap(a.image);
+      ctx.drawImage(a.image, x - w / 2, footY - h * (1 - a.footGap), w, h);
     } else {
       ctx.font = size + "px serif";
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(a.emoji, x, y);
+      ctx.textBaseline = "bottom";
+      ctx.fillText(a.emoji, x, footY);
     }
+  }
+
+  /* 이미지 아래쪽 투명 여백 비율(0~1): 발이 노면에 딱 붙도록 한 번만 계산 */
+  function measureFootGap(img) {
+    const cw = 64, ch = 48;
+    const tmp = document.createElement("canvas");
+    tmp.width = cw; tmp.height = ch;
+    const t = tmp.getContext("2d");
+    t.drawImage(img, 0, 0, cw, ch);
+    let px;
+    try {
+      px = t.getImageData(0, 0, cw, ch).data;
+    } catch (e) {
+      return 0.08;   // HTML 파일을 직접 열면(file://) 픽셀을 읽을 수 없어 평균 여백 사용
+    }
+    for (let row = ch - 1; row >= 0; row--) {
+      for (let col = 0; col < cw; col++) {
+        if (px[(row * cw + col) * 4 + 3] > 40) return (ch - 1 - row) / ch;
+      }
+    }
+    return 0;
   }
 
   /* 배경: 동물별 PNG가 있으면 사용, 없으면 기본 하늘+땅+산 */
@@ -391,7 +414,12 @@
     c.fill();
 
     if (S.d < 220) {
-      drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), 130 + 160 * p * p, 16 + p * 110);
+      // 원근: 멀리서는 천천히, 가까워질수록 빠르게 다가오며 커짐
+      // 남은 거리 0m(충돌 판정)일 때 동물 아랫부분이 차에 가려질 만큼 바짝 다가옴
+      const K = 40;                                   // 원근 강도 (작을수록 막판에 급하게 다가옴)
+      const s = K / (Math.max(0, S.d) + K);           // 220m → 0.15, 0m → 1
+      const footY = hz + (280 - hz) * s;              // 발 위치: 지평선 → 차에 닿는 지점
+      drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), footY, 110 * s);
     }
 
     const fog = ANIMALS[typ].fog;
