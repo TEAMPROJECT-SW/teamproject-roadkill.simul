@@ -272,23 +272,31 @@
     const openGuideBtn = document.getElementById('openGuideModal');
     const closeGuideBtn = document.getElementById('closeGuideModal');
 
-    openGuideBtn.addEventListener('click', () => {
+    // 열기/닫기를 한 곳에 모아 body 스크롤 잠금까지 함께 처리
+    function openGuideModal() {
       guideModal.classList.add('open');
-    });
+      document.body.classList.add('modal-open');      // 뒤 페이지 스크롤 잠금
+    }
 
-    closeGuideBtn.addEventListener('click', () => {
+    function closeGuideModal() {
       guideModal.classList.remove('open');
-    });
+      document.body.classList.remove('modal-open');   // 잠금 해제
+    }
 
+    openGuideBtn.addEventListener('click', openGuideModal);
+    closeGuideBtn.addEventListener('click', closeGuideModal);
+
+    // 모달 바깥(어두운 배경) 클릭 시 닫기
     guideModal.addEventListener('click', (e) => {
       if (e.target === guideModal) {
-        guideModal.classList.remove('open');
+        closeGuideModal();
       }
     });
 
+    // Esc 키로 닫기
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && guideModal.classList.contains('open')) {
-        guideModal.classList.remove('open');
+        closeGuideModal();
       }
     });
   </script>

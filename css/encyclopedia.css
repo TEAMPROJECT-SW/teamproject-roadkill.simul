@@ -184,6 +184,12 @@
 .modal-box {
   width: 100%;
   max-width: 560px;
+  /* 화면보다 커지지 않게 높이 제한 (backdrop 위아래 padding 20px × 2 제외) */
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);   /* 모바일 주소창 높이까지 반영 (지원 안 하면 위 값 사용) */
+  /* 헤더는 고정하고 본문만 스크롤되도록 세로 배치 */
+  display: flex;
+  flex-direction: column;
   background: var(--bg-card, #1a2228);
   border: 1px solid var(--border-color, #2a353d);
   border-radius: 16px;
@@ -197,6 +203,7 @@
   margin-bottom: 18px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border-color, #2a353d);
+  flex-shrink: 0;   /* 본문이 길어도 헤더(제목·닫기 버튼)는 줄어들지 않음 */
 }
 
 .modal-close {
@@ -209,8 +216,15 @@
 }
 
 .modal-body {
-  min-height: 180px;
+  min-height: 0;                  /* flex 안에서 높이가 줄어들어야 스크롤이 생김 */
   line-height: 1.7;
+  overflow-y: auto;               /* 내용이 길면 모달 안에서 스크롤 */
+  overscroll-behavior: contain;   /* 끝까지 스크롤해도 뒤 페이지로 스크롤이 넘어가지 않음 */
+}
+
+/* 모달이 열린 동안 뒤 페이지 스크롤 잠금 (encyclopedia.html 스크립트가 body에 붙임) */
+body.modal-open {
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
