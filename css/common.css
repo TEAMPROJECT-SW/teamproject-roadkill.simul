@@ -58,6 +58,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  word-break: keep-all;        /* 한글을 단어 단위로 줄바꿈 (모바일에서 "시 / 뮬레이션"처럼 끊기는 문제 방지) */
+  overflow-wrap: break-word;   /* 한 단어가 너무 길면(URL 등) 넘치지 않게 끊기 */
 }
 
 main {
