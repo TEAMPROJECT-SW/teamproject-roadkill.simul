@@ -244,10 +244,10 @@ body.modal-open {
    ========================================================= */
 
 .encyclopedia-main {
-  padding-top: 48px;
+  padding-top: var(--header-height);   /* 히어로가 고정 헤더에 가려지지 않도록 헤더 높이만큼 띄움 */
 }
 
-/* 히어로 자체의 위쪽 여백 제거 */
-.subpage-hero {
-  margin-top: 0;
+/* 히어로와 도감 카드 사이 간격 (시뮬레이션 페이지와 동일) */
+.encyclopedia-card {
+  margin-top: 48px;
 }

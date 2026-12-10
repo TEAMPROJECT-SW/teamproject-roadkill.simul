@@ -2,7 +2,7 @@
    색상·반경·그림자는 common.css의 :root 변수를 그대로 사용합니다. */
 
 .sim-section {
-  padding: 48px 0 72px;
+  padding: var(--header-height) 0 72px;   /* 히어로가 고정 헤더에 가려지지 않도록 헤더 높이만큼 띄움 */
 }
 
 .sim-layout {
@@ -191,11 +191,6 @@
 /* main의 헤더 높이만큼 적용된 위쪽 여백을 상쇄 */
 main:has(.sim-section .subpage-hero) {
   padding-top: 0;
-}
-
-/* 히어로 영역이 헤더 바로 아래에서 시작하도록 설정 */
-.sim-section > .container > .subpage-hero {
-  margin-top: 0;
 }
 
 /* 히어로 아래 시뮬레이션 콘텐츠 간격 유지 */

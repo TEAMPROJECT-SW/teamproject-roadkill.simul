@@ -554,7 +554,7 @@ img {
 /* 모바일 화면 */
 @media (max-width: 768px) {
   .subpage-hero {
-    min-height: 300px;
+    min-height: 320px;
     padding: 58px 18px 48px;
     background-position: center;
   }
