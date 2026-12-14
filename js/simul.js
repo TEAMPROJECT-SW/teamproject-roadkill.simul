@@ -17,22 +17,22 @@
   /* ---------- 동물 데이터 (img 파일이 없으면 이모지, bg 파일이 없으면 기본 그라데이션) ---------- */
   const ANIMALS = {
     deer: {
-      name: "고라니", emoji: "🦌", img: "deer.png", bg: "bg_deer.png",          // 야간 국도
+      name: "고라니", emoji: "🦌", img: "deer.png", bg: "bg_deer.png",                // 야간 국도
       tip: "상향등을 하향등으로 바꾸고(L), 짧은 경적 2회(H), 급제동 없이 속도를 50km/h 이하로 줄이세요.",
       ok: (s) => s.low && s.horn >= 2 && s.v <= 50
     },
     boar: {
-      name: "멧돼지", emoji: "🐗", img: "boar.png", bg: "bg_boar.png",          // 안개 산길
+      name: "멧돼지", emoji: "🐗", img: "boar.png", bg: "bg_boar.png", fog: true,    // 안개 산길
       tip: "경적은 금지! 속도를 20km/h 이하로 줄이고 서행·정지하며 무리가 모두 지나가길 기다리세요.",
       ok: (s) => s.v <= 20 && s.horn === 0
     },
     raccoon: {
-      name: "너구리", emoji: "🦝", img: "raccoon.png", bg: "bg_raccoon.png",    // 황혼 지방도
+      name: "너구리", emoji: "🦝", img: "raccoon.png", bg: "bg_raccoon.png",        // 황혼 지방도
       tip: "비상등(B)을 켜고 40km/h 이하로 서행하며 통과하세요. 무리한 급조향은 금물입니다.",
       ok: (s) => s.haz && s.v <= 40
     },
     roe: {
-      name: "노루", emoji: "🦌", img: "roe.png", bg: "bg_roe.png",              // 산악 국도
+      name: "노루", emoji: "🦌", img: "roe.png", bg: "bg_roe.png",                 // 산악 국도
       tip: "전방을 주시하며 40km/h 이하로 감속하고 하향등(L)으로 불빛에 당황하지 않게 하세요.",
       ok: (s) => s.low && s.v <= 40
     }
@@ -62,6 +62,20 @@
 
   const cv = $("simCanvas");
   const ctx = cv.getContext("2d");
+    /* 캔버스 선명도: 화면에 보이는 크기 × 화면 배율만큼 실제 픽셀을 늘리고,
+     그리는 좌표는 기존처럼 640×340 기준으로 유지 */
+  const BASE_W = 640, BASE_H = 340;
+  function fitCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = cv.getBoundingClientRect().width || BASE_W;
+    const scale = (cssW / BASE_W) * dpr;
+    cv.width = Math.round(BASE_W * scale);     // width를 바꾸면 이전 배율이 초기화됨
+    cv.height = Math.round(BASE_H * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+    if (S) draw();
+  }
+  addEventListener("resize", fitCanvas);
   let S = null, raf = 0, last = 0, typ = "deer";
 
   /* ---------- 진행 제어 ---------- */
@@ -184,24 +198,57 @@
   }
 
   /* ---------- 그리기 ---------- */
-  function drawAnimal(a, x, y, size) {
+  /* 동물을 발(이미지 아래쪽) 기준으로 그림: footY = 동물이 서 있는 노면 높이 */
+  function drawAnimal(a, x, footY, size) {
     if (a.loaded) {
       const ratio = a.image.naturalWidth / a.image.naturalHeight || 1;
       const h = size * 1.2, w = h * ratio;
-      ctx.drawImage(a.image, x - w / 2, y - h / 2, w, h);
+      if (a.footGap === undefined) a.footGap = measureFootGap(a.image);
+      ctx.drawImage(a.image, x - w / 2, footY - h * (1 - a.footGap), w, h);
     } else {
       ctx.font = size + "px serif";
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(a.emoji, x, y);
+      ctx.textBaseline = "bottom";
+      ctx.fillText(a.emoji, x, footY);
     }
+  }
+
+  /* 이미지 아래쪽 투명 여백 비율(0~1): 발이 노면에 딱 붙도록 한 번만 계산 */
+  function measureFootGap(img) {
+    const cw = 64, ch = 48;
+    const tmp = document.createElement("canvas");
+    tmp.width = cw; tmp.height = ch;
+    const t = tmp.getContext("2d");
+    t.drawImage(img, 0, 0, cw, ch);
+    let px;
+    try {
+      px = t.getImageData(0, 0, cw, ch).data;
+    } catch (e) {
+      return 0.08;   // HTML 파일을 직접 열면(file://) 픽셀을 읽을 수 없어 평균 여백 사용
+    }
+    for (let row = ch - 1; row >= 0; row--) {
+      for (let col = 0; col < cw; col++) {
+        if (px[(row * cw + col) * 4 + 3] > 40) return (ch - 1 - row) / ch;
+      }
+    }
+    return 0;
   }
 
   /* 배경: 동물별 PNG가 있으면 사용, 없으면 기본 하늘+땅+산 */
   function drawBackground(c, W, H, hz) {
     const a = ANIMALS[typ];
     if (a.bgLoaded) {
+      const moving = S.run && !S.clr && S.v > 1;
+      const p = Math.min(1, Math.max(0, 1 - S.d / 220));            // 접근 진행도 0~1
+      const zoom = 1.02 + 0.03 * p;                                 // 다가갈수록 살짝 확대
+      const shake = moving ? Math.sin(performance.now() / 45) * S.v / 120 : 0;   // 노면 진동
+      c.save();
+      c.translate(W / 2, hz + shake);                               // 지평선 중앙 기준으로 확대
+      c.scale(zoom, zoom);
+      c.translate(-W / 2, -hz);
+      if (moving) c.filter = "blur(" + (S.v / 70).toFixed(2) + "px)";   // 빠를수록 흐리게
       c.drawImage(a.bgImage, 0, 0, W, H);
+      c.restore();                                                  // filter·확대 원래대로
       return;
     }
     const g = c.createLinearGradient(0, 0, 0, hz);
@@ -223,17 +270,12 @@
     }
   }
 
-  /* ---------- 내 차: 올 뉴 K3 화이트 (55러 7360) 뒷모습 — 이미지 파일 사용 ----------
-   * asset/image/sim/
-   *   car_k3.png        : 차량 본체 (미등 켜진 상태)
-   *   car_k3_brake.png  : 브레이크등 점등 오버레이 (좌우 리어램프 + 가운데 라이트바)
-   *   car_k3_hazard.png : 비상등 점등 오버레이 (범퍼 양쪽 방향지시등)
-   * 세 이미지는 크기·위치가 같아서 같은 자리에 겹쳐 그리면 됩니다. */
+  /* ---------- 차량 ----------*/
   const CAR_DIR = "asset/image/sim/";
   const CAR_W = 143, CAR_H = 107;   // 캔버스에 그릴 크기 (차체 폭 ≈ 129px)
   const CAR_BOTTOM = 105;           // 이미지 위쪽에서 타이어 바닥까지의 높이
   const CAR_IMG = {};
-  [["base", "car_k3.png"], ["brake", "car_k3_brake.png"], ["hazard", "car_k3_hazard.png"]]
+  [["base", "car_wagon.png"], ["brake", "car_wagon_brake.png"], ["hazard", "car_wagon_hazard.png"]]
     .forEach(([key, file]) => {
       const img = new Image();
       img.onload = () => { img.ready = true; if (S && !S.run) draw(); };
@@ -281,6 +323,56 @@
     c.restore();
   }
 
+  /* 도로변 시선유도봉: 도로 양쪽 가장자리 선 위에 서서 다가오며 흘러감 */
+  function drawRoadside(c, W, H, hz) {
+    const N = 9;                               // 한 화면에 보이는 봉 개수(한쪽)
+    for (let i = 0; i < N; i++) {
+      const q = (i / N + S.off) % 1;           // 0 = 멀리, 1 = 가까이
+      const t = q * q;                         // 가까울수록 빠르게 (중앙선과 같은 방식)
+      if (t < 0.03) continue;                  // 지평선 근처의 너무 작은 봉은 생략
+      const y = hz + (H - hz) * t;             // 봉 바닥 위치
+      const edge = 25 + 305 * t;               // 그 높이에서의 도로 가장자리 (도로 사다리꼴과 동일)
+      const h = 4 + 46 * t, w = 1.2 + 5 * t;   // 가까울수록 크게
+      [-1, 1].forEach((side) => {
+        const x = W / 2 + side * edge;         // 가장자리 선 바로 위
+        c.fillStyle = "#e5e7eb";               // 흰 봉
+        c.fillRect(x - w / 2, y - h, w, h);
+        c.fillStyle = COLOR.amber;             // 반사띠 (양쪽 같은 색)
+        c.fillRect(x - w / 2, y - h, w, h * 0.22);
+      });
+    }
+  }
+  
+  /* 안개: 멀수록(지평선 쪽) 짙고 가까울수록 옅게 + 천천히 흘러가는 안개 띠 */
+  const FOG = "150,162,164";                 // 배경(bg_boar.png)의 안개 색
+  function drawFog(c, W, H, hz) {
+    // 1) 거리 안개: 도로 끝·시선유도봉·동물이 멀리서는 안개에 묻힘
+    const top = hz - 40;                      // 위쪽 경계가 보이지 않게 투명에서 시작
+    const g = c.createLinearGradient(0, top, 0, H);
+    g.addColorStop(0, "rgba(" + FOG + ",0)");
+    g.addColorStop(0.17, "rgba(" + FOG + ",0.9)");   // 지평선 부근이 가장 짙음
+    g.addColorStop(0.38, "rgba(" + FOG + ",0.58)");
+    g.addColorStop(0.7, "rgba(" + FOG + ",0.3)");
+    g.addColorStop(1, "rgba(" + FOG + ",0.18)");
+    c.fillStyle = g;
+    c.fillRect(0, top, W, H - top);
+
+    // 2) 흘러가는 안개 띠 (시간에 따라 좌우로 천천히 이동)
+    const tm = performance.now() / 1000;
+    for (let i = 0; i < 4; i++) {
+      const y = hz + 25 + i * 48;
+      const x = ((tm * (8 + i * 3) + i * 170) % (W + 400)) - 200;
+      const r = c.createRadialGradient(x, y, 0, x, y, 220);
+      r.addColorStop(0, "rgba(" + FOG + ",0.22)");
+      r.addColorStop(1, "rgba(" + FOG + ",0)");
+      c.save();
+      c.fillStyle = r;
+      c.translate(x, y); c.scale(1, 0.28); c.translate(-x, -y);   // 가로로 납작한 띠
+      c.fillRect(x - 220, y - 220, 440, 440);
+      c.restore();
+    }
+  }
+
   function draw() {
     const c = ctx, W = 640, H = 340, hz = 120;
     const p = Math.min(1, Math.max(0, 1 - S.d / 220));
@@ -309,21 +401,36 @@
       c.fillRect(W / 2 - 1 - 4 * q, y, 2 + 8 * q, 3 + 22 * q * q);
     }
 
+     drawRoadside(c, W, H, hz);   // 추가: 도로변 시선유도봉
+
     c.fillStyle = "rgba(255,225,130," + (S.low ? 0.14 : 0.3) + ")";
     const bw = S.low ? 70 : 130;
+    const rh = bw * 0.2;                        // 빛 끝부분이 둥글게 솟는 높이 (넓은 상향등일수록 크게)
     c.beginPath();
     c.moveTo(W / 2 - 30, 290);
     c.lineTo(W / 2 - bw, 150);
-    c.lineTo(W / 2 + bw, 150);
+    c.ellipse(W / 2, 150, bw, rh, 0, Math.PI, Math.PI * 2);   // 끝부분: 왼쪽 → 위 → 오른쪽 반타원
     c.lineTo(W / 2 + 30, 290);
     c.fill();
 
     if (S.d < 220) {
-      drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), 130 + 160 * p * p, 16 + p * 110);
+      // 원근: 멀리서는 천천히, 가까워질수록 빠르게 다가오며 커짐
+      // 남은 거리 0m(충돌 판정)일 때 동물 아랫부분이 차에 가려질 만큼 바짝 다가옴
+      const K = 40;                                   // 원근 강도 (작을수록 막판에 급하게 다가옴)
+      const s = K / (Math.max(0, S.d) + K);           // 220m → 0.15, 0m → 1
+      const footY = hz + (280 - hz) * s;              // 발 위치: 지평선 → 차에 닿는 지점
+      drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), footY, 110 * s);
     }
 
-    // 내 차 (올 뉴 K3 화이트, 이미지)
+    const fog = ANIMALS[typ].fog;
+    if (fog) drawFog(c, W, H, hz);             // 도로·동물 위에 안개
+
+    // 내 차 (이미지)
     drawCar(c, W / 2, 333);
+    if (fog) {                                  // 차량에도 옅은 안개 막
+      c.fillStyle = "rgba(" + FOG + ",0.16)";
+      c.fillRect(0, 0, W, H);
+    }
 
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
@@ -377,10 +484,14 @@
 
   /* ---------- 초기화 ---------- */
   function init() {
+    fitCanvas();
     const q = new URLSearchParams(location.search).get("animal");
     if (q && ANIMALS[q]) $("animalSelect").value = q;
     reset();
+    // 웹폰트(Noto Sans KR) 로딩이 끝나면 다시 그려서 캔버스 글자도 같은 글꼴로 표시
+    if (document.fonts) document.fonts.ready.then(() => { if (S && !S.run) draw(); });
   }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

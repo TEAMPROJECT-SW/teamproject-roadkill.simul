@@ -654,9 +654,11 @@
   font-weight: 800;
 }
 
-/* 히어로 버튼을 오른쪽 아래에 배치 */
+/* 히어로 버튼을 오른쪽 아래에 배치
+   - 버튼이 배너 높이를 늘리지 않도록 아래쪽 여백 위에 띄움 (다른 페이지와 높이 통일) */
 .subpage-hero-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 30px;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
 }
