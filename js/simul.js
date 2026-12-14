@@ -344,7 +344,7 @@
   }
   
   /* 안개: 멀수록(지평선 쪽) 짙고 가까울수록 옅게 + 천천히 흘러가는 안개 띠 */
-  const FOG = "150,162,164";                 // 배경(bg_boar.png)의 안개 색
+  const FOG = "44,100,94";                 // 배경(bg_boar.png)의 안개 색
   function drawFog(c, W, H, hz) {
     // 1) 거리 안개: 도로 끝·시선유도봉·동물이 멀리서는 안개에 묻힘
     const top = hz - 40;                      // 위쪽 경계가 보이지 않게 투명에서 시작
@@ -413,13 +413,23 @@
     c.lineTo(W / 2 + 30, 290);
     c.fill();
 
-    if (S.d < 220) {
+        /* 동물 페이드인: FADE_START(m)부터 서서히 보이기 시작해 FADE_END(m)에서 완전히 보임 */
+    const FADE_START = 150, FADE_END = 100;
+    let alpha = 1 - (S.d - FADE_END) / (FADE_START - FADE_END);   // 150m → 0, 100m → 1
+    alpha = Math.min(1, Math.max(0, alpha));
+    alpha = alpha * alpha * (3 - 2 * alpha);                      // 부드럽게 시작하고 끝나도록 보정
+    if (S.clr) alpha = Math.max(alpha, Math.min(1, S.ct * 2));    // 멀리서 멈춰 판정된 경우에도 자연스럽게 등장
+
+    if (S.d < 220 && alpha > 0) {
       // 원근: 멀리서는 천천히, 가까워질수록 빠르게 다가오며 커짐
       // 남은 거리 0m(충돌 판정)일 때 동물 아랫부분이 차에 가려질 만큼 바짝 다가옴
       const K = 40;                                   // 원근 강도 (작을수록 막판에 급하게 다가옴)
       const s = K / (Math.max(0, S.d) + K);           // 220m → 0.15, 0m → 1
       const footY = hz + (280 - hz) * s;              // 발 위치: 지평선 → 차에 닿는 지점
+      c.save();
+      c.globalAlpha = alpha;                          // 이 동물에만 투명도 적용
       drawAnimal(ANIMALS[typ], W / 2 + S.ax * (150 + p * 220), footY, 110 * s);
+      c.restore();                                    // 투명도 원래대로 (안개·차량에 영향 없음)
     }
 
     const fog = ANIMALS[typ].fog;
