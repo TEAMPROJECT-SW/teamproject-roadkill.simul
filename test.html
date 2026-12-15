@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WILD ROAD – 야생동물 로드킬 예방 안내</title>
+<style>
+:root{--bg:#f1f6f5;--card:#fff;--tx:#10231f;--mut:#5b6f6a;--ac:#0a9f78;--bd:#d0dfdb;--warn:#c76a00;--bad:#d32f2f;--hd:#ffffffee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a1b;--card:#11282a;--tx:#e6f4f1;--mut:#8fb0aa;--ac:#2de0b0;--bd:#1f4a47;--warn:#fbbf24;--bad:#f87171;--hd:#0a1a1bee}}
+:root[data-theme="dark"]{--bg:#0a1a1b;--card:#11282a;--tx:#e6f4f1;--mut:#8fb0aa;--ac:#2de0b0;--bd:#1f4a47;--warn:#fbbf24;--bad:#f87171;--hd:#0a1a1bee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hd);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:10px 20px}
+.logo{font-weight:800;font-size:20px;color:var(--ac);text-decoration:none;letter-spacing:.5px}
+.logo small{display:block;font-size:11px;font-weight:400;color:var(--mut);letter-spacing:0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:8px 14px;border-radius:8px;font-size:14px}
+nav a.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);font-weight:700}
+.user{margin-left:auto;font-size:13px;color:var(--mut)}
+main{max-width:1000px;margin:0 auto;padding:24px 20px 48px}
+.view[hidden]{display:none}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:20px;margin:24px 0 10px}
+p{margin:6px 0}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:36px 24px;text-align:center;background:linear-gradient(160deg,#0b2a2a,#0e1c2e);color:#e6f4f1;border-radius:18px;margin-bottom:18px}
+.hero p{color:#a9c9c3}
+.btn{display:inline-block;border:1px solid var(--ac);background:transparent;color:var(--ac);padding:9px 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.fill{background:var(--ac);color:#04251d}
+.btn:active{transform:scale(.97)}
+a.card{color:inherit;text-decoration:none;display:block}a.card:hover{border-color:var(--ac)}
+.sim{display:grid;gap:14px;grid-template-columns:230px 1fr}
+@media(max-width:760px){.sim{grid-template-columns:1fr}}
+.side label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.side select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.side .btn{width:100%;margin-top:14px}
+canvas{width:100%;height:auto;border-radius:12px;display:block;background:#050b18}
+.hud{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:8px;color:var(--mut)}
+.hud b{color:var(--tx)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ctl .btn{flex:1;min-width:90px;user-select:none;touch-action:none}
+.ctl .btn.on{background:var(--ac);color:#04251d}
+.tip{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);font-size:14px}
+#res{margin-top:10px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 14px;border-radius:10px;font:inherit;cursor:pointer}
+.chip.on{border-color:var(--ac);color:var(--ac);font-weight:700}
+.tag{float:right;font-size:12px;border:1px solid var(--warn);color:var(--warn);padding:2px 8px;border-radius:99px}
+.big{font-size:56px;line-height:1}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.steps div{border:1px solid var(--ac);border-radius:10px;padding:12px;background:var(--card)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#home">WILD ROAD<small>야생동물 로드킬 예방 안내</small></a>
+  <nav>
+    <a href="#home">홈</a><a href="#about">소개</a><a href="#sim">시뮬레이션</a><a href="#records">기록 조회</a><a href="#guide">동물 도감</a>
+  </nav>
+  <span class="user">👤 김안전 님</span>
+</header>
+
+<main>
+<!-- 1. 메인 -->
+<section class="view" id="home">
+  <div class="hero">
+    <div class="big">🦌</div>
+    <h1>갑자기 야생동물이 나타난다면?</h1>
+    <p>가상 주행 시뮬레이션으로 올바른 방어운전 수칙을 익히고, 사고 대처 능력을 길러 보세요.</p>
+    <p style="margin-top:16px"><a class="btn fill" href="#sim">🚗 시뮬레이션 시작</a></p>
+  </div>
+  <div class="grid">
+    <a class="card" href="#about"><h2 style="margin-top:0">ℹ️ 어바웃</h2><p class="mut">제작 목적과 로드킬 문제, 서비스 기능을 알아봅니다.</p></a>
+    <a class="card" href="#records"><h2 style="margin-top:0">📊 기록 조회</h2><p class="mut">내 주행 기록과 성공률을 확인합니다.</p></a>
+    <a class="card" href="#guide"><h2 style="margin-top:0">📖 동물 도감</h2><p class="mut">동물별 행동 특성과 대처법을 확인합니다.</p></a>
+    <a class="card" href="#sim"><h2 style="margin-top:0">🎮 시뮬레이션</h2><p class="mut">야간 국도에서 직접 대처해 봅니다.</p></a>
+  </div>
+</section>
+
+<!-- 2. About -->
+<section class="view" id="about" hidden>
+  <h1>About</h1>
+  <div class="card"><h2 style="margin-top:0">제작 목적</h2>
+    <p>야간·산길 운전 중 야생동물이 갑자기 나타났을 때 어떻게 대처해야 할지 몰라 당황하거나 사고가 나는 경우가 많습니다. WILD ROAD는 영상으로만 배우던 대처법을 직접 체험하며 익히도록 돕습니다.</p></div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">로드킬 문제</h2>
+    <p>로드킬은 동물의 생명뿐 아니라 운전자의 2차 사고와 차량 파손으로 이어집니다. 특히 급제동·급핸들은 더 큰 사고를 부를 수 있습니다.</p></div>
+  <h2>주요 기능</h2>
+  <div class="grid">
+    <div class="card"><b>🚗 운전 시뮬레이터</b><p class="mut">동물 출몰 시 감속·경적·전조등으로 대처</p></div>
+    <div class="card"><b>📖 야생동물 도감</b><p class="mut">동물별 특징과 출몰 환경 확인</p></div>
+    <div class="card"><b>🏆 전적</b><p class="mut">점수와 성공 여부 기록·비교</p></div>
+  </div>
+  <p style="margin-top:16px"><a class="btn fill" href="#sim">시뮬레이션 체험하기</a></p>
+</section>
+
+<!-- 5. 시뮬레이션 -->
+<section class="view" id="sim" hidden>
+  <h1>시뮬레이션</h1>
+  <div class="sim">
+    <div class="card side">
+      <b>시뮬레이션 설정</b>
+      <label for="an">출몰 동물</label>
+      <select id="an"><option value="deer">🦌 야간 국도 (고라니)</option><option value="boar">🐗 안개 산길 (멧돼지)</option><option value="raccoon">🦝 황혼 지방도 (너구리)</option><option value="roe">🦌 산악 국도 (노루)</option></select>
+      <label for="df">난이도</label>
+      <select id="df"><option value="60">쉬움 (60km/h)</option><option value="80" selected>보통 (80km/h)</option><option value="100">어려움 (100km/h)</option></select>
+      <label><input type="checkbox" id="tt" checked> 튜토리얼 팁 표시</label>
+      <button class="btn fill" id="go">▶ 시뮬레이션 시작</button>
+    </div>
+    <div>
+      <div class="hud"><span>남은 거리 <b id="hd">-</b></span><span>속도 <b id="hv">-</b></span><span>전조등 <b id="hl">상향등</b></span><span>비상등 <b id="hh">OFF</b></span><span>경적 <b id="hn">0</b>회</span></div>
+      <canvas id="cv" width="640" height="340"></canvas>
+      <div class="ctl">
+        <button class="btn" id="bB">SPACE 브레이크</button>
+        <button class="btn" id="bH">H 경적</button>
+        <button class="btn" id="bL">L 전조등 하향</button>
+        <button class="btn" id="bZ">B 비상등</button>
+      </div>
+      <div class="tip" id="tp"></div>
+      <div id="res"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 기록 조회 -->
+<section class="view" id="records" hidden>
+  <h1>기록 조회</h1>
+  <div class="grid" id="sum"></div>
+  <h2>최근 기록</h2>
+  <div class="card tw"><table><thead><tr><th>일시</th><th>동물</th><th>난이도</th><th>결과</th><th>점수</th><th>속도</th></tr></thead><tbody id="rb"></tbody></table></div>
+  <p style="margin-top:12px"><button class="btn" id="clr">기록 초기화</button></p>
+</section>
+
+<!-- 4. 도감 -->
+<section class="view" id="guide" hidden>
+  <h1>야생동물 대처법 도감</h1>
+  <p class="mut">도로 위에서 마주치는 야생동물별 행동 패턴과 안전한 대처 매뉴얼을 확인하세요.</p>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="gl"></div>
+  <div id="emg"></div>
+</section>
+</main>
+<footer>팀 빵빵 · 8. 야생동물 로드킬 예방 안내 · 2026.11.26</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const VIEWS=["home","about","sim","records","guide"];
+const A={
+ deer:{n:"고라니",e:"🦌",tip:"상향등을 하향등으로 바꾸고(L), 짧은 경적 2회(H), 급제동 없이 속도를 50km/h 이하로 줄이세요.",ok:s=>s.low&&s.horn>=2&&s.v<=50},
+ boar:{n:"멧돼지",e:"🐗",tip:"경적은 금지! 속도를 20km/h 이하로 줄이고 서행·정지하며 무리가 모두 지나가길 기다리세요.",ok:s=>s.v<=20&&s.horn===0},
+ raccoon:{n:"너구리",e:"🦝",tip:"비상등(B)을 켜고 40km/h 이하로 서행하며 통과하세요. 무리한 급조향은 금물입니다.",ok:s=>s.haz&&s.v<=40},
+ roe:{n:"노루",e:"🦌",tip:"전방을 주시하며 40km/h 이하로 감속하고 하향등(L)으로 불빛에 당황하지 않게 하세요.",ok:s=>s.low&&s.v<=40}
+};
+const G=[
+ {k:"deer",n:"고라니 (Water Deer)",r:"매우 높음 (로드킬 발생 1위)",t:"5~6월 번식기, 야간·새벽 다발",b:"헤드라이트 불빛을 받으면 시력을 잃고 도로 위에 멈춤",c:"상향등 소등(하향등 전환), 짧은 경적 2회, 급제동·급핸들 절대 금지, 서행 통과"},
+ {k:"boar",n:"멧돼지 (Wild Boar)",r:"위험 (차량 대형 파손)",t:"10~12월 번식기, 야간 산간 도로",b:"무리 지어 이동, 선두가 지나간 후 뒤이어 추가 출몰",c:"한 마리 통과 후 반드시 정지/서행하며 대기, 경적 자제(자극 금지)"},
+ {k:"raccoon",n:"너구리 (Raccoon)",r:"주의 (급제동 위험)",t:"봄~가을 야간, 도로 배수로 인근",b:"갑작스러운 도로 횡단, 낮은 차체로 사각지대 발생",c:"비상등 점등 후 서행 통과, 무리한 급조향 금지, 안전거리 확보"},
+ {k:"roe",n:"오소리 & 노루 (Badger & Roe Deer)",r:"주의",t:"연중 야간, 산악 국도 및 지방도",b:"불빛에 당황하여 갈지자 주행, 급작스러운 방향 전환",c:"산악 도로 야간 서행 필수, 진입 시 감속 및 전방 주시"}
+];
+let S=null,raf,last,typ="deer",gf="all";
+
+/* 라우팅 */
+function route(){
+  let h=location.hash.slice(1);if(!VIEWS.includes(h))h="home";
+  $$(".view").forEach(e=>e.hidden=e.id!==h);
+  $$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
+  if(h==="records")rec();if(h==="guide")guide();
+  if(h==="sim"){$("#an").value=typ;reset()}else stop();
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* 시뮬레이션 */
+const cv=$("#cv"),ctx=cv.getContext("2d");
+function reset(){
+  stop();typ=$("#an").value;
+  S={v:+$("#df").value,d:220,horn:0,low:false,haz:false,brake:false,off:0,ax:0,clr:false,ct:0,st:0,run:false,end:false};
+  $("#res").textContent="";$("#tp").hidden=!$("#tt").checked;$("#tp").textContent="💡 튜토리얼 팁: "+A[typ].tip;
+  ui();draw();
+}
+function go(){reset();S.run=true;last=performance.now();raf=requestAnimationFrame(tick)}
+function stop(){if(S)S.run=false;cancelAnimationFrame(raf)}
+function tick(n){
+  if(!S.run)return;
+  const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();ui();
+  if(S.run)raf=requestAnimationFrame(tick);
+}
+function step(dt){
+  if(S.brake)S.v=Math.max(0,S.v-22*dt);
+  S.d-=S.v/3.6*dt;S.off+=S.v*dt*.004;
+  if(!S.clr&&S.d<150&&A[typ].ok(S)){S.clr=true;S.dc=Math.max(0,S.d);S.vc=S.v}
+  if(S.clr){S.ct+=dt;S.ax=Math.min(1.3,S.ct*.8);if(S.ct>1.8)fin(true);return}
+  if(S.d<=0)return fin(false,"💥 동물과 충돌했습니다!");
+  if(S.v<1){S.st+=dt;if(S.st>4)fin(false,"정차만 했어요. 동물별 대처법을 수행하지 못했습니다.")}
+}
+function fin(win,msg){
+  if(S.end)return;S.end=true;S.run=false;
+  const score=win?800+Math.round(S.dc*2):0,v=Math.round(win?S.vc:S.v);
+  $("#res").style.color=win?"var(--ac)":"var(--bad)";
+  $("#res").textContent=win?"✅ 안전하게 통과! 점수 "+score+"점":msg+" (속도 "+v+"km/h) — 대처법: "+A[typ].tip;
+  const L={60:"쉬움",80:"보통",100:"어려움"};
+  try{
+    const r=JSON.parse(localStorage.getItem("wr_rec")||"[]");
+    r.unshift({t:new Date().toLocaleString("ko-KR"),a:A[typ].n,df:L[$("#df").value],r:win?"성공":"실패",s:score,v});
+    localStorage.setItem("wr_rec",JSON.stringify(r.slice(0,50)));
+  }catch(e){}
+}
+function ui(){
+  $("#hd").textContent=Math.max(0,Math.round(S.d))+"m";
+  $("#hv").textContent=Math.round(S.v)+" km/h";
+  $("#hl").textContent=S.low?"하향등":"상향등";
+  $("#hh").textContent=S.haz?"ON":"OFF";
+  $("#hn").textContent=S.horn;
+  $("#bB").classList.toggle("on",S.brake);$("#bL").classList.toggle("on",S.low);$("#bZ").classList.toggle("on",S.haz);
+}
+function draw(){
+  const c=ctx,W=640,H=340,hz=120,p=Math.min(1,Math.max(0,1-S.d/220));
+  let g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,"#050b18");g.addColorStop(1,"#13303a");
+  c.fillStyle=g;c.fillRect(0,0,W,hz);c.fillStyle="#0c2018";c.fillRect(0,hz,W,H-hz);
+  c.fillStyle="#08170f";
+  for(let i=0;i<14;i++){const x=i*48+((i*37)%20)-10,h=50+(i*29)%40;c.beginPath();c.moveTo(x,hz+5);c.lineTo(x+22,hz-h);c.lineTo(x+44,hz+5);c.fill()}
+  c.fillStyle="#2a2f36";c.beginPath();c.moveTo(W/2-25,hz);c.lineTo(W/2+25,hz);c.lineTo(W/2+330,H);c.lineTo(W/2-330,H);c.fill();
+  c.strokeStyle="#cfd8dc";c.lineWidth=2;
+  c.beginPath();c.moveTo(W/2-25,hz);c.lineTo(W/2-330,H);c.moveTo(W/2+25,hz);c.lineTo(W/2+330,H);c.stroke();
+  c.fillStyle="#e8c547";
+  for(let i=0;i<8;i++){const q=(i/8+S.off)%1,y=hz+(H-hz)*q*q;c.fillRect(W/2-1-4*q,y,2+8*q,3+22*q*q)}
+  c.fillStyle="rgba(255,225,130,"+(S.low?.14:.3)+")";
+  const bw=S.low?70:130;c.beginPath();c.moveTo(W/2-30,290);c.lineTo(W/2-bw,150);c.lineTo(W/2+bw,150);c.lineTo(W/2+30,290);c.fill();
+  if(S.d<220){
+    const fs=16+p*110;c.font=fs+"px serif";c.textAlign="center";c.textBaseline="middle";
+    c.fillText(A[typ].e,W/2+S.ax*(150+p*220),130+160*p*p);
+  }
+  c.fillStyle="#2f6fd0";c.fillRect(W/2-40,296,80,34);c.fillRect(W/2-28,284,56,16);
+  c.fillStyle=S.brake?"#ff2a2a":"#b01818";c.fillRect(W/2-38,306,12,8);c.fillRect(W/2+26,306,12,8);
+  if(S.haz&&Math.floor(performance.now()/300)%2){c.fillStyle="#ffa500";c.beginPath();c.arc(W/2-44,322,6,0,7);c.arc(W/2+44,322,6,0,7);c.fill()}
+  c.textAlign="center";c.textBaseline="alphabetic";
+  if(S.run&&!S.clr&&S.d<150){c.fillStyle="#ffb020";c.font="bold 20px sans-serif";c.fillText("⚠ 전방 "+A[typ].n+" 출몰! ("+Math.max(0,Math.round(S.d))+"m)",W/2,50);c.fillText("감속 필요",W/2,78)}
+  else if(!S.run&&!S.end){c.fillStyle="#cfe";c.font="bold 18px sans-serif";c.fillText("시작 버튼을 눌러 주세요",W/2,60)}
+}
+/* 조작 */
+const horn=()=>{if(S&&S.run)S.horn++},low=()=>{if(S&&S.run)S.low=!S.low},haz=()=>{if(S&&S.run)S.haz=!S.haz},brk=v=>{if(S)S.brake=v};
+addEventListener("keydown",e=>{
+  if(location.hash!=="#sim")return;
+  if(e.code==="Space"){e.preventDefault();brk(true)}
+  if(e.code==="KeyH"&&!e.repeat)horn();if(e.code==="KeyL"&&!e.repeat)low();if(e.code==="KeyB"&&!e.repeat)haz();
+});
+addEventListener("keyup",e=>{if(e.code==="Space")brk(false)});
+const bB=$("#bB");["pointerdown"].forEach(t=>bB.addEventListener(t,e=>{e.preventDefault();brk(true)}));
+["pointerup","pointerleave","pointercancel"].forEach(t=>bB.addEventListener(t,()=>brk(false)));
+$("#bH").onclick=horn;$("#bL").onclick=low;$("#bZ").onclick=haz;
+$("#go").onclick=go;$("#an").onchange=reset;$("#df").onchange=reset;$("#tt").onchange=()=>{$("#tp").hidden=!$("#tt").checked};
+
+/* 기록 */
+function rec(){
+  let r=[];try{r=JSON.parse(localStorage.getItem("wr_rec")||"[]")}catch(e){}
+  const ok=r.filter(x=>x.r==="성공").length,best=r.reduce((m,x)=>Math.max(m,x.s),0);
+  $("#sum").innerHTML=[["총 플레이",r.length+"회"],["성공률",r.length?Math.round(ok/r.length*100)+"%":"-"],["최고 점수",best||"-"]]
+    .map(x=>`<div class="card"><div class="mut">${x[0]}</div><div style="font-size:26px;font-weight:800;color:var(--ac)">${x[1]}</div></div>`).join("");
+  $("#rb").innerHTML=r.length?r.slice(0,20).map(x=>`<tr><td>${x.t}</td><td>${x.a}</td><td>${x.df}</td><td>${x.r}</td><td>${x.s}</td><td>${x.v}km/h</td></tr>`).join(""):`<tr><td colspan="6" class="mut">아직 기록이 없습니다. 시뮬레이션에 도전해 보세요!</td></tr>`;
+}
+$("#clr").onclick=()=>{try{localStorage.removeItem("wr_rec")}catch(e){}rec()};
+
+/* 도감 */
+function guide(){
+  const f=[["all","전체"],["deer","고라니"],["boar","멧돼지"],["raccoon","너구리"],["roe","오소리·노루"],["emg","사고 시 행동요령"]];
+  $("#chips").innerHTML=f.map(x=>`<button class="chip${gf===x[0]?" on":""}" data-k="${x[0]}">${x[1]}</button>`).join("");
+  $$(".chip").forEach(b=>b.onclick=()=>{gf=b.dataset.k;guide()});
+  $("#gl").innerHTML=G.filter(x=>gf==="all"||gf===x.k).map(x=>`<div class="card"><span class="tag">위험도: ${x.r}</span><h2 style="margin-top:0;font-size:18px">${x.n}</h2>
+    <p><b>출몰 시기</b> ${x.t}</p><p><b>행동 특성</b> ${x.b}</p><div class="tip">💡 <b>대처 요령</b><br>${x.c}</div>
+    <p><button class="btn" data-s="${x.k}" style="margin-top:8px">시뮬레이션 도전하기 →</button></p></div>`).join("");
+  $$("[data-s]").forEach(b=>b.onclick=()=>{typ=b.dataset.s;location.hash="#sim"});
+  $("#emg").innerHTML=(gf==="all"||gf==="emg")?`<h2>사고 발생 시 4단계 긴급 대처 매뉴얼</h2><div class="steps">
+    <div>1. 비상등 점등 및 갓길 정차</div><div>2. 안전지대로 대피 (가드레일 밖)</div><div>3. 트렁크 개방 및 안전 삼각대 설치</div>
+    <div>4. 긴급 신고<br><span class="mut" style="font-size:13px">정부민원 110 / 도로공사 1588-2504 / 120</span></div></div>`:"";
+}
+route();
+</script>
+</body>
+</html>
