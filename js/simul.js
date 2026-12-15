@@ -11,7 +11,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const IMG_DIR = "asset/image/animal/";
+  const IMG_DIR = "asset/image/sim_animal/";   // 시뮬레이션 전용 실사 색상 버전 (도감은 animal/ 그대로)
   const BG_DIR = "asset/image/sim/";
 
   /* ---------- 동물 데이터 (img 파일이 없으면 이모지, bg 파일이 없으면 기본 그라데이션) ---------- */
